@@ -1,0 +1,24 @@
+============================================================
+  METO DPI — KULLANIM KILAVUZU
+============================================================
+
+1) NASIL ÇALIŞTIRILIR?
+   - Bu klasördeki "DPIAraci.exe" dosyasına çift tıkla.
+   - Windows "Bu uygulamanın cihazınızda değişiklik yapmasına izin veriyor musunuz?"
+     diye sorarsa "Evet" butonuna bas. (Ağ paketlerini düzenlemek için
+     yönetici izni şarttır.)
+   - İlk açılışta program hattın için en uygun ayarı otomatik bulup başlatır.
+   - Sonraki açılışlarda "BAŞLAT" ve "DURDUR" butonlarıyla kontrol edebilirsin.
+
+2) TEMA DEĞİŞTİRME (Frutiger Aero / Vaporwave / Fluent 2):
+   - Üstten "Gelişmiş" sekmesine geçip "Tema (themes\*.css)" kutusundan
+     istediğin temayı seçebilirsin.
+   - Kendi renklerini eklemek istersen "themes\" klasöründeki .css
+     dosyalarını düzenleyebilir veya yeni bir .css dosyası ekleyebilirsin.
+
+3) ÖNEMLİ NOTLAR:
+   - "WinDivert.dll" ve "WinDivert64.sys" dosyaları mutlaka "DPIAraci.exe" ile
+     aynı klasörde kalmalıdır; silme veya başka yere taşıma.
+   - Sorun yaşarsan aynı klasördeki "SORUN_GIDERME.md" dosyasını açabilir
+     veya "Sorun Rehberi" butonuna tıklayabilirsin.
+============================================================

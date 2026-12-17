@@ -1,0 +1,32 @@
+/* Meto Dpi - Frutiger Aero Tema Dosyası (Windows Vista / 7 Glossy Aqua) */
+:root {
+  --name: Frutiger Aero;
+  --light: true;
+  --style: aero;
+  --canvas-top: #D6F3FF;
+  --canvas-bottom: #9CE0FF;
+  --card-bg: #F2FCFF;
+  --card-bg-bottom: #DCF5FF;
+  --card-border: #7DD3FC;
+  --card-highlight: #FFFFFF;
+  --control-fill: #E6F8FF;
+  --control-hover: #D0F0FF;
+  --control-pressed: #BAE6FD;
+  --control-border: #5EC2F5;
+  --divider: #A8E1FA;
+  --accent: #0284C7;
+  --accent-hover: #0E96DA;
+  --accent-pressed: #0369A1;
+  --accent-text: #FFFFFF;
+  --success: #16A34A;
+  --danger: #DC2626;
+  --danger-hover: #EF4444;
+  --danger-pressed: #B91C1C;
+  --soft-danger: #BE1824;
+  --warning: #D97706;
+  --scan: #0E7490;
+  --text-primary: #0F2940;
+  --text-secondary: #1E4463;
+  --text-muted: #486E8C;
+  --log-bg: #ECF9FF;
+}

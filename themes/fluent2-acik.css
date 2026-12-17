@@ -1,0 +1,32 @@
+/* Meto Dpi - Fluent 2 Açık Tema Dosyası */
+:root {
+  --name: Fluent 2 Açık;
+  --light: true;
+  --style: fluent;
+  --canvas-top: #F3F3F3;
+  --canvas-bottom: #F3F3F3;
+  --card-bg: #FFFFFF;
+  --card-bg-bottom: #FFFFFF;
+  --card-border: #E0E0E0;
+  --card-highlight: #FFFFFF;
+  --control-fill: #F8F8F8;
+  --control-hover: #ECECEC;
+  --control-pressed: #E2E2E2;
+  --control-border: #D0D0D0;
+  --divider: #E5E5E5;
+  --accent: #0067C0;
+  --accent-hover: #1076CE;
+  --accent-pressed: #0056A4;
+  --accent-text: #FFFFFF;
+  --success: #0F7B0F;
+  --danger: #C42B1C;
+  --danger-hover: #D43D2D;
+  --danger-pressed: #A42316;
+  --soft-danger: #C42B1C;
+  --warning: #9D5D00;
+  --scan: #8848C8;
+  --text-primary: #1A1A1A;
+  --text-secondary: #444444;
+  --text-muted: #6E6E6E;
+  --log-bg: #F8F9FB;
+}

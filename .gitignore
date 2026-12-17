@@ -1,0 +1,16 @@
+# Build artifacts
+src/**/bin/
+src/**/obj/
+.vs/
+*.user
+*.pdb
+
+# Prebuilt binaries (distributed via GitHub Releases)
+DPIAraci.exe
+DPIAraci_eski.exe
+WinDivert.dll
+WinDivert64.sys
+
+# Runtime user config & logs
+ayarlar.json
+sorun_gunlugu.log

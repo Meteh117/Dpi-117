@@ -1,0 +1,32 @@
+/* Meto Dpi - Matrix Tema Dosyası */
+:root {
+  --name: Matrix;
+  --light: false;
+  --style: fluent;
+  --canvas-top: #080C08;
+  --canvas-bottom: #080C08;
+  --card-bg: #0E170E;
+  --card-bg-bottom: #0E170E;
+  --card-border: #1A4E26;
+  --card-highlight: #00AF48;
+  --control-fill: #122014;
+  --control-hover: #1A301E;
+  --control-pressed: #0C160E;
+  --control-border: #247034;
+  --divider: #184422;
+  --accent: #00FF66;
+  --accent-hover: #54FF96;
+  --accent-pressed: #00D454;
+  --accent-text: #041008;
+  --success: #00FF66;
+  --danger: #D22A2A;
+  --danger-hover: #E63E3E;
+  --danger-pressed: #AC1E1E;
+  --soft-danger: #FF7878;
+  --warning: #FFD240;
+  --scan: #40E0D0;
+  --text-primary: #E0FFE8;
+  --text-secondary: #A4E6B6;
+  --text-muted: #62A474;
+  --log-bg: #050905;
+}

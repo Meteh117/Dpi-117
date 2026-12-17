@@ -1,0 +1,32 @@
+/* Meto Dpi - Vaporwave Tema Dosyası */
+:root {
+  --name: Vaporwave;
+  --light: false;
+  --style: vaporwave;
+  --canvas-top: #140826;
+  --canvas-bottom: #2A0E4A;
+  --card-bg: #1E1038;
+  --card-bg-bottom: #28144B;
+  --card-border: #7E2EB2;
+  --card-highlight: #FF4FD8;
+  --control-fill: #2D1652;
+  --control-hover: #3E1E6E;
+  --control-pressed: #22103E;
+  --control-border: #AA40D6;
+  --divider: #582486;
+  --accent: #00F5D4;
+  --accent-hover: #40FFE5;
+  --accent-pressed: #00D0B4;
+  --accent-text: #120822;
+  --success: #00F5D4;
+  --danger: #FF388C;
+  --danger-hover: #FF5CA2;
+  --danger-pressed: #D6226E;
+  --soft-danger: #FF70D6;
+  --warning: #FFD60A;
+  --scan: #FF4FD8;
+  --text-primary: #FAF0FF;
+  --text-secondary: #DEC4F8;
+  --text-muted: #AE8AD6;
+  --log-bg: #110720;
+}
