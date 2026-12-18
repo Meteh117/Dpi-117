@@ -34,6 +34,7 @@ public static class PacketProcessor
 
     private static readonly string[] SafeBypassDomains =
     [
+        // Altyapı & Bulut
         "googleapis.com",
         "google.com",
         "gstatic.com",
@@ -51,7 +52,36 @@ public static class PacketProcessor
         "turkiye.gov.tr",
         "edevlet.gov.tr",
         "github.com",
-        "githubusercontent.com"
+        "githubusercontent.com",
+
+        // Oyun Platformları & Server Browser (EA/BF1, Steam, Epic/Squad, Riot, Blizzard, Ubisoft, Xbox, Rockstar)
+        "ea.com",
+        "origin.com",
+        "dice.se",
+        "battlefield.com",
+        "tnt-ea.com",
+        "steampowered.com",
+        "steamcommunity.com",
+        "steamstatic.com",
+        "steamserver.net",
+        "steamcontent.com",
+        "valvesoftware.com",
+        "epicgames.com",
+        "epicgames.dev",
+        "unrealengine.com",
+        "offworldindustries.com",
+        "joinsquad.com",
+        "riotgames.com",
+        "riotcdn.net",
+        "leagueoflegends.com",
+        "playvalorant.com",
+        "battle.net",
+        "blizzard.com",
+        "ubisoft.com",
+        "ubi.com",
+        "xboxlive.com",
+        "playfabapi.com",
+        "rockstargames.com"
     ];
 
     public static bool IsSafeBypassDomain(string? sniHost)
@@ -65,6 +95,44 @@ public static class PacketProcessor
             if (host == domain || host.EndsWith("." + domain, StringComparison.Ordinal))
                 return true;
         }
+        return false;
+    }
+
+    public static bool TryParseDnsQueryName(ReadOnlySpan<byte> dnsPayload, out string? qname)
+    {
+        qname = null;
+        if (dnsPayload.Length < 17)
+            return false;
+
+        ushort qdCount = BinaryPrimitives.ReadUInt16BigEndian(dnsPayload.Slice(4, 2));
+        if (qdCount < 1)
+            return false;
+
+        int pos = 12;
+        var sb = new StringBuilder(64);
+
+        while (pos < dnsPayload.Length)
+        {
+            byte labelLen = dnsPayload[pos++];
+            if (labelLen == 0)
+            {
+                if (sb.Length == 0)
+                    return false;
+                qname = sb.ToString();
+                return true;
+            }
+
+            // Compression pointer or invalid label length
+            if ((labelLen & 0xC0) != 0 || pos + labelLen > dnsPayload.Length)
+                return false;
+
+            if (sb.Length > 0)
+                sb.Append('.');
+
+            sb.Append(Encoding.ASCII.GetString(dnsPayload.Slice(pos, labelLen)));
+            pos += labelLen;
+        }
+
         return false;
     }
 

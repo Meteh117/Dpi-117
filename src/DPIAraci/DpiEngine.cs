@@ -243,9 +243,16 @@ public sealed class DpiEngine : IDisposable
                 continue;
             }
 
-            // 2. Outbound DNS (UDP 53) WinDivert NAT redirection
+            // 2. Outbound DNS (UDP 53) WinDivert NAT redirection (skip unblocked cloud/gaming platforms for native EU/TR GeoDNS)
             if (info.Protocol == PacketProcessor.ProtoUdp && info.DstPort == 53 && settings.EnableDnsBypass && info.PayloadLength >= 12)
             {
+                ReadOnlySpan<byte> dnsPayload = packetSpan.Slice(info.PayloadOffset, info.PayloadLength);
+                if (PacketProcessor.TryParseDnsQueryName(dnsPayload, out string? qname) && PacketProcessor.IsSafeBypassDomain(qname))
+                {
+                    SendRaw(handle, buffer, recvLen, addr);
+                    continue;
+                }
+
                 byte[] pkt = packetSpan.ToArray();
                 if (!info.IsIPv6)
                 {

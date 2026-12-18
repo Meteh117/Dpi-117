@@ -440,5 +440,46 @@ Assert(Marshal.SizeOf<WinDivertAddress>() == 80, "WinDivertAddress size == 80 by
         "IsSafeBypassDomain matches safelisted domains with strict boundary check");
 }
 
+// 14. TryParseDnsQueryName + Gaming platforms safelist
+{
+    byte[] BuildDnsQ(string domain)
+    {
+        var list = new List<byte> { 0x12, 0x34, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+        foreach (string label in domain.Split('.'))
+        {
+            byte[] b = Encoding.ASCII.GetBytes(label);
+            list.Add((byte)b.Length);
+            list.AddRange(b);
+        }
+        list.Add(0);
+        list.AddRange([0x00, 0x01, 0x00, 0x01]);
+        return list.ToArray();
+    }
+
+    Assert(PacketProcessor.TryParseDnsQueryName(BuildDnsQ("gosredirector.ea.com"), out string? q1)
+           && q1 == "gosredirector.ea.com"
+           && PacketProcessor.IsSafeBypassDomain(q1),
+        "DNS parser + safelist detects BF1/EA (gosredirector.ea.com)");
+
+    Assert(PacketProcessor.TryParseDnsQueryName(BuildDnsQ("api.epicgames.dev"), out string? q2)
+           && q2 == "api.epicgames.dev"
+           && PacketProcessor.IsSafeBypassDomain(q2),
+        "DNS parser + safelist detects Squad/Epic (api.epicgames.dev)");
+
+    Assert(PacketProcessor.TryParseDnsQueryName(BuildDnsQ("api.steampowered.com"), out string? q3)
+           && q3 == "api.steampowered.com"
+           && PacketProcessor.IsSafeBypassDomain(q3),
+        "DNS parser + safelist detects Steam (api.steampowered.com)");
+
+    Assert(PacketProcessor.TryParseDnsQueryName(BuildDnsQ("discord.com"), out string? q4)
+           && q4 == "discord.com"
+           && !PacketProcessor.IsSafeBypassDomain(q4),
+        "DNS parser keeps discord.com routed via Yandex NAT");
+
+    Assert(!PacketProcessor.TryParseDnsQueryName([0x01, 0x02, 0x03], out _)
+           && !PacketProcessor.TryParseDnsQueryName([0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 99, 65, 66, 67, 0], out _),
+        "DNS parser safely rejects truncated/malformed queries");
+}
+
 Console.WriteLine($"Summary: {passed} passed, {failed} failed.");
 return failed == 0 ? 0 : 1;
