@@ -32,6 +32,42 @@ public static class PacketProcessor
         Encoding.ASCII.GetBytes("OPTIONS ")
     ];
 
+    private static readonly string[] SafeBypassDomains =
+    [
+        "googleapis.com",
+        "google.com",
+        "gstatic.com",
+        "googleusercontent.com",
+        "gvt1.com",
+        "youtube.com",
+        "ytimg.com",
+        "googlevideo.com",
+        "microsoft.com",
+        "windows.com",
+        "windowsupdate.com",
+        "live.com",
+        "apple.com",
+        "icloud.com",
+        "turkiye.gov.tr",
+        "edevlet.gov.tr",
+        "github.com",
+        "githubusercontent.com"
+    ];
+
+    public static bool IsSafeBypassDomain(string? sniHost)
+    {
+        if (string.IsNullOrWhiteSpace(sniHost))
+            return false;
+
+        string host = sniHost.Trim().TrimEnd('.').ToLowerInvariant();
+        foreach (string domain in SafeBypassDomains)
+        {
+            if (host == domain || host.EndsWith("." + domain, StringComparison.Ordinal))
+                return true;
+        }
+        return false;
+    }
+
     public static bool TryParsePacket(ReadOnlySpan<byte> packet, out ParsedPacketInfo info)
     {
         info = default;

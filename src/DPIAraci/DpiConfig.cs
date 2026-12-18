@@ -26,8 +26,8 @@ public sealed record DpiSettings
     public int TlsSplitPosition { get; init; } = 2;
     public bool DoubleSplitWithSni { get; init; }
     public bool EnableFakePacket { get; init; } = true;
-    public byte FakeTtl { get; init; } = 5;
-    public bool UseWrongChecksum { get; init; }
+    public byte FakeTtl { get; init; } = 4;
+    public bool UseWrongChecksum { get; init; } = true;
     public bool UseWrongSeq { get; init; }
     public bool ReverseSplitOrder { get; init; } = true;
     public bool BlockPassiveRst { get; init; } = true;
@@ -56,8 +56,8 @@ public sealed record DpiSettings
                 TlsSplitPosition = 2,
                 DoubleSplitWithSni = false,
                 EnableFakePacket = true,
-                FakeTtl = 5,
-                UseWrongChecksum = false,
+                FakeTtl = 4,
+                UseWrongChecksum = true,
                 UseWrongSeq = false,
                 ReverseSplitOrder = true,
                 BlockPassiveRst = true,
@@ -89,7 +89,7 @@ public sealed record DpiSettings
                 DoubleSplitWithSni = false,
                 EnableFakePacket = true,
                 FakeTtl = 3,
-                UseWrongChecksum = false,
+                UseWrongChecksum = true,
                 UseWrongSeq = false,
                 ReverseSplitOrder = true,
                 BlockPassiveRst = true,
@@ -152,7 +152,7 @@ public static class DpiUiOptions
 {
     public static readonly PresetOption[] Presets =
     [
-        new(DpiPreset.TurkiyeVarsayilan, "Türkiye Varsayılan — Mod -5 + TTL 5 (Önerilen)"),
+        new(DpiPreset.TurkiyeVarsayilan, "Türkiye Varsayılan — Mod -5 + TTL 4 Güvenli (Önerilen)"),
         new(DpiPreset.TurkiyeMod9, "Türkiye / Superonline — Mod -9 (TTL Yok, Yanlış Checksum + Seq)"),
         new(DpiPreset.SuperonlineTtl3, "Superonline / Vodafone — TTL 3 + Ters 2-Byte Parçalama"),
         new(DpiPreset.AgresifCiftParcalama, "Agresif — Çift Parçalama (2-Byte + SNI) + TTL 5 + Yanlış Checksum"),

@@ -292,7 +292,13 @@ public sealed class DpiEngine : IDisposable
 
                 if (isClientHello)
                 {
-                    PacketProcessor.TryFindTlsSni(tcpPayload, out int sniOffset, out int sniLength, out _);
+                    PacketProcessor.TryFindTlsSni(tcpPayload, out int sniOffset, out int sniLength, out string? sniHost);
+                    if (PacketProcessor.IsSafeBypassDomain(sniHost))
+                    {
+                        SendRaw(handle, buffer, recvLen, addr);
+                        continue;
+                    }
+
                     List<GeneratedPacket> segments = PacketProcessor.BuildSplitTcpPackets(
                         packetSpan,
                         info,

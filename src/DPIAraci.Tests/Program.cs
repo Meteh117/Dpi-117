@@ -192,7 +192,7 @@ Assert(Marshal.SizeOf<WinDivertAddress>() == 80, "WinDivertAddress size == 80 by
     byte[] seg2 = outPkts[1].Data;
     byte[] seg1 = outPkts[2].Data;
 
-    Assert(fake[8] == 5 && !outPkts[0].CorruptTcpChecksum, "Fake packet has TTL = 5 and normal checksum");
+    Assert(fake[8] == 4 && outPkts[0].CorruptTcpChecksum, "Fake packet has TTL = 4 and CorruptTcpChecksum");
     PacketProcessor.TryFindTlsSni(fake.AsSpan(40), out _, out _, out string? fakeSni);
     Assert(fakeSni != null && fakeSni != "discord.com" && fakeSni.Length == "discord.com".Length, "Fake packet SNI replaced");
 
@@ -427,6 +427,17 @@ Assert(Marshal.SizeOf<WinDivertAddress>() == 80, "WinDivertAddress size == 80 by
     {
         try { Directory.Delete(tmpThemes, true); } catch { }
     }
+}
+
+// 13. IsSafeBypassDomain exempts unblocked Google/Microsoft/Apple/GitHub domains cleanly
+{
+    Assert(PacketProcessor.IsSafeBypassDomain("daily-cloudcode-pa.googleapis.com")
+           && PacketProcessor.IsSafeBypassDomain("google.com")
+           && PacketProcessor.IsSafeBypassDomain("GITHUB.COM.")
+           && !PacketProcessor.IsSafeBypassDomain("discord.com")
+           && !PacketProcessor.IsSafeBypassDomain("www.roblox.com")
+           && !PacketProcessor.IsSafeBypassDomain("evilgoogleapis.com"),
+        "IsSafeBypassDomain matches safelisted domains with strict boundary check");
 }
 
 Console.WriteLine($"Summary: {passed} passed, {failed} failed.");
