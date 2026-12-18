@@ -1,7 +1,7 @@
 THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
 =============================================
 
-This project ("DPI Değiştirici") is licensed under the GNU Affero General
+This project ("Dpi-117") is licensed under the GNU Affero General
 Public License v3.0 (AGPL-3.0). See the LICENSE file for the full license text.
 
 This software includes/uses the following third-party component:
@@ -16,7 +16,7 @@ WinDivert (Windows Packet Divert) v2.2.2
            and GNU General Public License v2.0 (GPLv2).
 
 The prebuilt signed binaries `WinDivert.dll` and `WinDivert64.sys` distributed
-alongside `DPIAraci.exe` are official unmodified releases from WinDivert
+alongside `Dpi-117.exe` are official unmodified releases from WinDivert
 v2.2.2-A, used here under the terms of the GNU LGPLv3 license.
 
 In accordance with LGPLv3, you may obtain the WinDivert source code and

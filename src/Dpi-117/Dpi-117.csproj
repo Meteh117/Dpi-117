@@ -8,10 +8,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>DPIAraci</AssemblyName>
-    <RootNamespace>DPIAraci</RootNamespace>
-    <Product>Meto Dpi</Product>
-    <Version>2.0.2</Version>
+    <AssemblyName>Dpi-117</AssemblyName>
+    <RootNamespace>Dpi117</RootNamespace>
+    <Product>Dpi-117</Product>
+    <Version>2.1.0</Version>
   </PropertyGroup>
 
 </Project>

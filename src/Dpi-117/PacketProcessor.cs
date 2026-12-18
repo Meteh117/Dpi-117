@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace DPIAraci;
+namespace Dpi117;
 
 public readonly record struct ParsedPacketInfo(
     bool IsValid,

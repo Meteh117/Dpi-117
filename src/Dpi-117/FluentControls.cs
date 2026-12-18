@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 
-namespace DPIAraci;
+namespace Dpi117;
 
 public static class FluentColors
 {

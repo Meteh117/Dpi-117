@@ -6,8 +6,7 @@ src/**/obj/
 *.pdb
 
 # Prebuilt binaries (distributed via GitHub Releases)
-DPIAraci.exe
-DPIAraci_eski.exe
+Dpi-117.exe
 WinDivert.dll
 WinDivert64.sys
 

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace DPIAraci;
+namespace Dpi117;
 
 public enum WinDivertLayer : uint
 {

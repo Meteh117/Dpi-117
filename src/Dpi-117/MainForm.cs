@@ -3,7 +3,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Net;
 
-namespace DPIAraci;
+namespace Dpi117;
 
 public sealed class MainForm : Form
 {
@@ -58,6 +58,7 @@ public sealed class MainForm : Form
     private readonly FluentToggleSwitch _swDnsBypass;
     private readonly FluentToggleSwitch _swBlockQuic;
     private readonly FluentToggleSwitch _swMinimizeToTray;
+    private readonly FluentButton _btnCleanDriver;
     private readonly FluentButton _btnAdvTest;
     private readonly FluentButton _btnAdvAuto;
     private readonly FluentButton _btnOpenLog;
@@ -81,7 +82,7 @@ public sealed class MainForm : Form
         AppTheme initialTheme = ThemeManager.FindByName(_themes, _userSettings.ThemeName);
         FluentColors.Apply(initialTheme);
 
-        Text = "Meto Dpi";
+        Text = "Dpi-117";
         ClientSize = new Size(520, 600);
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -98,7 +99,7 @@ public sealed class MainForm : Form
         // === Persistent Top Chrome ===
         var lblTitle = new Label
         {
-            Text = "Meto Dpi",
+            Text = "Dpi-117",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Display", 16f, FontStyle.Bold),
             Location = new Point(20, 12),
             AutoSize = true
@@ -301,15 +302,15 @@ public sealed class MainForm : Form
 
         var advSettingsCard = new FluentCard
         {
-            Location = new Point(0, 64),
-            Size = new Size(480, 278)
+            Location = new Point(0, 62),
+            Size = new Size(480, 264)
         };
 
         var lblAdvCap = new Label
         {
             Text = "PROTOKOL, DNS VE GÖRÜNÜM AYARLARI",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8f, FontStyle.Bold),
-            Location = new Point(16, 11),
+            Location = new Point(16, 10),
             AutoSize = true
         };
         _cardMutedLabels.Add(lblAdvCap);
@@ -318,14 +319,14 @@ public sealed class MainForm : Form
         {
             Text = "İnternet / DPI Modu",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Regular),
-            Location = new Point(16, 32),
+            Location = new Point(16, 30),
             AutoSize = true
         };
         _cardSecondaryLabels.Add(lblPreset);
 
         _cmbPreset = new FluentComboBox
         {
-            Location = new Point(16, 51),
+            Location = new Point(16, 48),
             Size = new Size(448, 28)
         };
         _cmbPreset.Items.AddRange(DpiUiOptions.Presets);
@@ -336,14 +337,14 @@ public sealed class MainForm : Form
         {
             Text = "Sansürsüz DNS Sağlayıcı (IPv4 + IPv6 NAT)",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Regular),
-            Location = new Point(16, 86),
+            Location = new Point(16, 82),
             AutoSize = true
         };
         _cardSecondaryLabels.Add(lblDns);
 
         _cmbDns = new FluentComboBox
         {
-            Location = new Point(16, 105),
+            Location = new Point(16, 100),
             Size = new Size(268, 28)
         };
         _cmbDns.Items.AddRange(DpiUiOptions.DnsProviders);
@@ -354,14 +355,14 @@ public sealed class MainForm : Form
         {
             Text = "Tema (themes\\*.css)",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Regular),
-            Location = new Point(294, 86),
+            Location = new Point(294, 82),
             AutoSize = true
         };
         _cardSecondaryLabels.Add(lblTheme);
 
         _cmbTheme = new FluentComboBox
         {
-            Location = new Point(294, 105),
+            Location = new Point(294, 100),
             Size = new Size(170, 28)
         };
         foreach (AppTheme t in _themes)
@@ -371,34 +372,34 @@ public sealed class MainForm : Form
 
         _advDivider = new Panel
         {
-            Location = new Point(16, 144),
+            Location = new Point(16, 138),
             Size = new Size(448, 1)
         };
 
         _swDnsBypass = new FluentToggleSwitch
         {
-            Location = new Point(422, 156),
+            Location = new Point(422, 148),
             Checked = _userSettings.EnableDnsBypass
         };
         _swDnsBypass.CheckedChanged += OnSettingControlChanged;
 
         _swBlockQuic = new FluentToggleSwitch
         {
-            Location = new Point(422, 194),
+            Location = new Point(422, 184),
             Checked = _userSettings.BlockQuic
         };
         _swBlockQuic.CheckedChanged += OnSettingControlChanged;
 
         _swMinimizeToTray = new FluentToggleSwitch
         {
-            Location = new Point(422, 232),
+            Location = new Point(422, 220),
             Checked = _userSettings.MinimizeToTray
         };
         _swMinimizeToTray.CheckedChanged += OnSettingControlChanged;
 
-        AddToggleRowLabels(advSettingsCard, 156, "DNS Yönlendirme (NAT)", "DNS engelini IPv4+IPv6 ile aşar", _swDnsBypass);
-        AddToggleRowLabels(advSettingsCard, 194, "QUIC (UDP 443) Kapat", "Tarayıcıları kararlı TCP/TLS'e alır", _swBlockQuic);
-        AddToggleRowLabels(advSettingsCard, 232, "Sistem Tepsisine Gizle", "Kapatınca saat yanında çalışır", _swMinimizeToTray);
+        AddToggleRowLabels(advSettingsCard, 148, "DNS Yönlendirme (NAT)", "DNS engelini IPv4+IPv6 ile aşar", _swDnsBypass);
+        AddToggleRowLabels(advSettingsCard, 184, "QUIC (UDP 443) Kapat", "Tarayıcıları kararlı TCP/TLS'e alır", _swBlockQuic);
+        AddToggleRowLabels(advSettingsCard, 220, "Sistem Tepsisine Gizle", "Kapatınca saat yanında çalışır", _swMinimizeToTray);
 
         advSettingsCard.Controls.AddRange(
         [
@@ -407,56 +408,67 @@ public sealed class MainForm : Form
             _swDnsBypass, _swBlockQuic, _swMinimizeToTray
         ]);
 
+        // Action strip for power-user tools (including 1-click FACEIT driver cleanup)
+        _btnCleanDriver = new FluentButton
+        {
+            Text = "Sürücüyü Temizle (FACEIT)",
+            Kind = FluentButtonKind.Secondary,
+            Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
+            Location = new Point(0, 334),
+            Size = new Size(210, 32)
+        };
+        _btnCleanDriver.Click += OnCleanDriverClick;
+
+        _btnAdvAuto = new FluentButton
+        {
+            Text = "Otomatik",
+            Kind = FluentButtonKind.Secondary,
+            Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
+            Location = new Point(218, 334),
+            Size = new Size(84, 32)
+        };
+        _btnAdvAuto.Click += OnAutoDetectClick;
+
+        _btnAdvTest = new FluentButton
+        {
+            Text = "Test Et",
+            Kind = FluentButtonKind.Secondary,
+            Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
+            Location = new Point(310, 334),
+            Size = new Size(78, 32)
+        };
+        _btnAdvTest.Click += OnTestConnectionClick;
+
+        _btnOpenLog = new FluentButton
+        {
+            Text = "Günlüğü Aç",
+            Kind = FluentButtonKind.Secondary,
+            Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
+            Location = new Point(396, 334),
+            Size = new Size(84, 32)
+        };
+        _btnOpenLog.Click += (_, _) => OpenSupportFile("sorun_gunlugu.log", createIfMissing: true);
+
         var logCard = new FluentCard
         {
-            Location = new Point(0, 352),
-            Size = new Size(480, 114)
+            Location = new Point(0, 374),
+            Size = new Size(480, 92)
         };
 
         var lblLogCap = new Label
         {
             Text = "ETKİNLİK GÜNLÜĞÜ",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8f, FontStyle.Bold),
-            Location = new Point(16, 10),
+            Location = new Point(16, 8),
             AutoSize = true
         };
         _cardMutedLabels.Add(lblLogCap);
 
-        _btnAdvTest = new FluentButton
-        {
-            Text = "Test Et",
-            Kind = FluentButtonKind.Subtle,
-            Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.25f, FontStyle.Bold),
-            Location = new Point(236, 6),
-            Size = new Size(68, 24)
-        };
-        _btnAdvTest.Click += OnTestConnectionClick;
-
-        _btnAdvAuto = new FluentButton
-        {
-            Text = "Otomatik",
-            Kind = FluentButtonKind.Subtle,
-            Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.25f, FontStyle.Bold),
-            Location = new Point(306, 6),
-            Size = new Size(76, 24)
-        };
-        _btnAdvAuto.Click += OnAutoDetectClick;
-
-        _btnOpenLog = new FluentButton
-        {
-            Text = "Günlüğü Aç",
-            Kind = FluentButtonKind.Subtle,
-            Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.25f, FontStyle.Bold),
-            Location = new Point(384, 6),
-            Size = new Size(84, 24)
-        };
-        _btnOpenLog.Click += (_, _) => OpenSupportFile("sorun_gunlugu.log", createIfMissing: true);
-
         _logFrame = new Panel
         {
-            Location = new Point(14, 33),
-            Size = new Size(452, 70),
-            Padding = new Padding(8, 6, 8, 6)
+            Location = new Point(14, 28),
+            Size = new Size(452, 54),
+            Padding = new Padding(8, 4, 8, 4)
         };
 
         _txtLog = new TextBox
@@ -469,12 +481,13 @@ public sealed class MainForm : Form
             Font = new Font("Consolas", 8.25f)
         };
         _logFrame.Controls.Add(_txtLog);
-        logCard.Controls.AddRange([lblLogCap, _btnAdvTest, _btnAdvAuto, _btnOpenLog, _logFrame]);
+        logCard.Controls.AddRange([lblLogCap, _logFrame]);
 
         _panelAdvanced.Controls.AddRange(
         [
             _tileTls, _tileDns, _tileRst, _tileQuic,
             advSettingsCard,
+            _btnCleanDriver, _btnAdvAuto, _btnAdvTest, _btnOpenLog,
             logCard
         ]);
 
@@ -490,7 +503,7 @@ public sealed class MainForm : Form
         _trayIcon = new NotifyIcon
         {
             Icon = _iconStopped,
-            Text = "Meto Dpi (Kapalı)",
+            Text = "Dpi-117 (Kapalı)",
             ContextMenuStrip = trayMenu,
             Visible = true
         };
@@ -673,12 +686,12 @@ public sealed class MainForm : Form
                 _diagLogger.LogIssue(
                     $"WinDivert başlatılamadı: {ex.Message}",
                     "Yönetici izni verilmemiş, WinDivert64.sys eksik veya antivirüs sürücüyü engellemiş olabilir.",
-                    "DPIAraci.exe dosyasını WinDivert.dll ve WinDivert64.sys ile aynı klasörde yönetici olarak çalıştırın (SORUN_GIDERME.md).");
+                    "Dpi-117.exe dosyasını WinDivert.dll ve WinDivert64.sys ile aynı klasörde yönetici olarak çalıştırın (SORUN_GIDERME.md).");
                 AppendLog($"HATA: {ex.Message}");
                 _lblSimpleStatusLine.Text = "Başlatılamadı ❌ Ayrıntı için 'Sorun Rehberi'ne tıklayın.";
                 MessageBox.Show(
                     ex.Message,
-                    "Meto Dpi — Başlatma Hatası",
+                    "Dpi-117 — Başlatma Hatası",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
@@ -756,7 +769,7 @@ public sealed class MainForm : Form
                     _lblSimpleStatusLine.Text = "Sürücü başlatılamadı ❌ 'Sorun Rehberi'ne tıklayın.";
                     if (!isFirstLaunch)
                     {
-                        MessageBox.Show(ex.Message, "Meto Dpi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        MessageBox.Show(ex.Message, "Dpi-117", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     }
                     return;
                 }
@@ -950,6 +963,51 @@ public sealed class MainForm : Form
         }
     }
 
+    private async void OnCleanDriverClick(object? sender, EventArgs e)
+    {
+        if (_isScanning || _isTesting)
+            return;
+
+        if (_engine.IsRunning)
+        {
+            _engine.Stop();
+            UpdateRunningUi(false);
+        }
+
+        _btnCleanDriver.Enabled = false;
+        _btnToggle.Enabled = false;
+        SetActionButtonsEnabled(false);
+        AppendLog("WinDivert sürücü kaydı temizleniyor...");
+
+        try
+        {
+            var (success, message) = await Task.Run(DpiEngine.CleanupWinDivertDriver);
+            if (IsDisposed || Disposing)
+                return;
+
+            AppendLog(message);
+            _lblSimpleStatusLine.Text = success
+                ? "Sürücü temizlendi ✅ Anti-hileli oyunlara girebilirsiniz."
+                : "Sürücü temizlenemedi ❌ Yönetici iznini kontrol edin.";
+            _diagLogger.LogEvent("SÜRÜCÜ", message);
+
+            MessageBox.Show(
+                message,
+                "Dpi-117 — Sürücü Temizleme",
+                MessageBoxButtons.OK,
+                success ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            if (!IsDisposed && !Disposing)
+            {
+                _btnCleanDriver.Enabled = true;
+                _btnToggle.Enabled = true;
+                SetActionButtonsEnabled(true);
+            }
+        }
+    }
+
     private void OpenSupportFile(string fileName, bool createIfMissing)
     {
         try
@@ -965,7 +1023,7 @@ public sealed class MainForm : Form
                 {
                     MessageBox.Show(
                         $"{fileName} dosyası uygulama klasöründe bulunamadı.",
-                        "Meto Dpi",
+                        "Dpi-117",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Information);
                     return;
@@ -1062,6 +1120,7 @@ public sealed class MainForm : Form
         _btnSimpleTest.Enabled = enabled;
         _btnAdvAuto.Enabled = enabled;
         _btnAdvTest.Enabled = enabled;
+        _btnCleanDriver.Enabled = enabled;
     }
 
     private void SetControlsForScanning(bool scanning)
@@ -1104,7 +1163,7 @@ public sealed class MainForm : Form
             _btnToggle.Text = "DURDUR";
             _btnToggle.Kind = FluentButtonKind.Danger;
             _trayToggleItem.Text = "Durdur";
-            _trayIcon.Text = "Meto Dpi (Aktif)";
+            _trayIcon.Text = "Dpi-117 (Aktif)";
             _trayIcon.Icon = _iconRunning;
             Icon = _iconRunning;
         }
@@ -1117,7 +1176,7 @@ public sealed class MainForm : Form
             _btnToggle.Text = "BAŞLAT";
             _btnToggle.Kind = FluentButtonKind.Accent;
             _trayToggleItem.Text = "Başlat";
-            _trayIcon.Text = "Meto Dpi (Kapalı)";
+            _trayIcon.Text = "Dpi-117 (Kapalı)";
             _trayIcon.Icon = _iconStopped;
             Icon = _iconStopped;
         }

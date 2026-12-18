@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace DPIAraci;
+namespace Dpi117;
 
 public sealed class AppUserSettings
 {

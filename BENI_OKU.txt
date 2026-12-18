@@ -1,9 +1,9 @@
 ============================================================
-  METO DPI — KULLANIM KILAVUZU
+  DPI-117 — KULLANIM KILAVUZU
 ============================================================
 
 1) NASIL ÇALIŞTIRILIR?
-   - Bu klasördeki "DPIAraci.exe" dosyasına çift tıkla.
+   - Bu klasördeki "Dpi-117.exe" dosyasına çift tıkla.
    - Windows "Bu uygulamanın cihazınızda değişiklik yapmasına izin veriyor musunuz?"
      diye sorarsa "Evet" butonuna bas. (Ağ paketlerini düzenlemek için
      yönetici izni şarttır.)
@@ -16,8 +16,15 @@
    - Kendi renklerini eklemek istersen "themes\" klasöründeki .css
      dosyalarını düzenleyebilir veya yeni bir .css dosyası ekleyebilirsin.
 
-3) ÖNEMLİ NOTLAR:
-   - "WinDivert.dll" ve "WinDivert64.sys" dosyaları mutlaka "DPIAraci.exe" ile
+3) FACEIT VE KATI ANTİ-HİLE OYUNLARINA GİRİŞ:
+   - "Dpi-117" ban sebebi değildir. Ancak FACEIT AC gibi katı anti-hileler
+     arka planda kalan WinDivert sürücüsünü gördüğünde oyunu başlatmayabilir.
+   - Böyle bir oyuna girmeden önce "Gelişmiş" sekmesindeki
+     "Sürücüyü Temizle (FACEIT)" butonuna basarak bilgisayarı yeniden
+     başlatmadan sürücüyü temizleyip oyuna girebilirsin.
+
+4) ÖNEMLİ NOTLAR:
+   - "WinDivert.dll" ve "WinDivert64.sys" dosyaları mutlaka "Dpi-117.exe" ile
      aynı klasörde kalmalıdır; silme veya başka yere taşıma.
    - Sorun yaşarsan aynı klasördeki "SORUN_GIDERME.md" dosyasını açabilir
      veya "Sorun Rehberi" butonuna tıklayabilirsin.

@@ -1,12 +1,13 @@
 using System.Collections.Concurrent;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace DPIAraci;
+namespace Dpi117;
 
 public sealed class DpiEngine : IDisposable
 {
@@ -116,7 +117,7 @@ public sealed class DpiEngine : IDisposable
             {
                 IsBackground = true,
                 Priority = ThreadPriority.AboveNormal,
-                Name = "DPIAraci.PacketLoop"
+                Name = "Dpi-117.PacketLoop"
             };
             _workerThread.Start();
             NetworkChange.NetworkAddressChanged += OnNetworkAddressChanged;
@@ -471,10 +472,73 @@ public sealed class DpiEngine : IDisposable
         return err switch
         {
             5 => "Yönetici izni gerekiyor. Programı sağ tıklayıp 'Yönetici olarak çalıştır' deyin.",
-            2 => "WinDivert64.sys sürücü dosyası bulunamadı. DPIAraci.exe ile aynı klasörde olduğundan emin olun.",
+            2 => "WinDivert64.sys sürücü dosyası bulunamadı. Dpi-117.exe ile aynı klasörde olduğundan emin olun.",
             577 or 1275 => "Windows veya antivirüs sürücüyü engelledi. Klasörü Windows Defender istisnalarına ekleyin.",
             _ => $"WinDivert başlatılamadı (Hata kodu {err}: {new Win32Exception(err).Message})."
         };
+    }
+
+    public static (bool Success, string Message) CleanupWinDivertDriver()
+    {
+        bool anyDeleted = false;
+        bool anyUnexpectedError = false;
+        int lastErrorCode = 0;
+
+        foreach (string serviceName in new[] { "WinDivert", "WinDivert1.4" })
+        {
+            RunSc($"stop {serviceName}");
+            int delCode = RunSc($"delete {serviceName}");
+            if (delCode == 0)
+            {
+                anyDeleted = true;
+            }
+            else if (delCode != 1060) // 1060 = service does not exist
+            {
+                anyUnexpectedError = true;
+                lastErrorCode = delCode;
+            }
+        }
+
+        if (anyUnexpectedError && !anyDeleted)
+        {
+            return (false, $"WinDivert sürücüsü temizlenemedi (sc.exe hata kodu: {lastErrorCode}). Programın yönetici olarak çalıştığından emin olun.");
+        }
+
+        if (anyDeleted)
+        {
+            return (true, "WinDivert sürücüsü temizlendi ✅ Bilgisayarı yeniden başlatmadan FACEIT / EAC oyunlarına girebilirsiniz.");
+        }
+
+        return (true, "WinDivert sürücüsü zaten temiz durumda ✅");
+    }
+
+    private static int RunSc(string arguments)
+    {
+        try
+        {
+            using var proc = Process.Start(new ProcessStartInfo("sc.exe", arguments)
+            {
+                CreateNoWindow = true,
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            });
+
+            if (proc == null)
+                return -1;
+
+            if (!proc.WaitForExit(5000))
+            {
+                try { proc.Kill(); } catch { }
+                return -1;
+            }
+
+            return proc.ExitCode;
+        }
+        catch
+        {
+            return -1;
+        }
     }
 
     public void Dispose()

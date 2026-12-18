@@ -1,4 +1,4 @@
-namespace DPIAraci;
+namespace Dpi117;
 
 public enum DpiPreset
 {

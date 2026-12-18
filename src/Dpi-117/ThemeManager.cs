@@ -2,7 +2,7 @@ using System.Drawing;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
-namespace DPIAraci;
+namespace Dpi117;
 
 public enum ThemeVisualStyle
 {
