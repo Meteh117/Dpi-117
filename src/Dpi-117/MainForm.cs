@@ -85,6 +85,7 @@ public sealed class MainForm : Form
     private readonly Icon _iconStopped;
 
     private bool _isInitializingUi = true;
+    private bool _controlsReady;
     private bool _isScanning;
     private bool _isTesting;
     private bool _isExiting;
@@ -546,6 +547,7 @@ public sealed class MainForm : Form
         };
         _statsTimer.Start();
 
+        _controlsReady = true;
         ApplyTheme(initialTheme, saveSettings: false);
         LayoutRoot();
         _isInitializingUi = false;
@@ -570,7 +572,7 @@ public sealed class MainForm : Form
     {
         base.OnHandleCreated(e);
         FluentWindowHelper.ApplyThemeChrome(Handle, FluentColors.Current);
-        if (_txtLog.IsHandleCreated)
+        if (_txtLog is { IsHandleCreated: true })
             FluentWindowHelper.ApplyScrollBarTheme(_txtLog.Handle, FluentColors.Current.IsLight);
     }
 
@@ -586,6 +588,9 @@ public sealed class MainForm : Form
 
     private void LayoutRoot()
     {
+        if (!_controlsReady)
+            return;
+
         int w = ClientSize.Width;
         int h = ClientSize.Height;
         if (w <= 0 || h <= 0)
@@ -1365,6 +1370,9 @@ public sealed class MainForm : Form
     protected override void OnResize(EventArgs e)
     {
         base.OnResize(e);
+        if (!_controlsReady)
+            return;
+
         if (WindowState == FormWindowState.Minimized && _swMinimizeToTray.Checked)
         {
             Hide();

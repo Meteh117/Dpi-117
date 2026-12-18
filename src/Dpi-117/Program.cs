@@ -17,6 +17,28 @@ internal static class Program
         }
 
         ApplicationConfiguration.Initialize();
-        Application.Run(new MainForm());
+        try
+        {
+            Application.Run(new MainForm());
+        }
+        catch (Exception ex)
+        {
+            try
+            {
+                new DiagnosticLogger().LogIssue(
+                    "Beklenmeyen uygulama hatası",
+                    ex.ToString(),
+                    "Ayrıntılar için sorun_gunlugu.log dosyasını kontrol edin.");
+            }
+            catch
+            {
+            }
+
+            MessageBox.Show(
+                $"Uygulama başlatılırken beklenmeyen bir hata oluştu:\n\n{ex.Message}\n\nAyrıntılar sorun_gunlugu.log dosyasına kaydedildi.",
+                "Dpi-117 — Hata",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+        }
     }
 }
