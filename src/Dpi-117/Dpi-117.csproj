@@ -11,7 +11,7 @@
     <AssemblyName>Dpi-117</AssemblyName>
     <RootNamespace>Dpi117</RootNamespace>
     <Product>Dpi-117</Product>
-    <Version>2.1.0</Version>
+    <Version>2.1.1</Version>
   </PropertyGroup>
 
 </Project>

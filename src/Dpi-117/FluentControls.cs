@@ -56,6 +56,9 @@ public static class FluentWindowHelper
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    private static extern int SetWindowTheme(IntPtr hwnd, string? pszSubAppName, string? pszSubIdList);
+
     public static void ApplyThemeChrome(IntPtr hwnd, AppTheme theme)
     {
         if (hwnd == IntPtr.Zero)
@@ -74,6 +77,20 @@ public static class FluentWindowHelper
 
             int captionColor = ToColorRef(theme.CanvasTop);
             DwmSetWindowAttribute(hwnd, DwmwaCaptionColor, ref captionColor, sizeof(int));
+        }
+        catch
+        {
+        }
+    }
+
+    public static void ApplyScrollBarTheme(IntPtr hwnd, bool isLight)
+    {
+        if (hwnd == IntPtr.Zero)
+            return;
+
+        try
+        {
+            SetWindowTheme(hwnd, isLight ? "Explorer" : "DarkMode_Explorer", null);
         }
         catch
         {
@@ -632,9 +649,9 @@ public sealed class FluentMetricTile : Control
             | ControlStyles.ResizeRedraw
             | ControlStyles.SupportsTransparentBackColor,
             true);
-        _valueFont = FluentGraphics.TryCreateFont("Segoe UI Variable Display", 13.5f, FontStyle.Bold);
-        _labelFont = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8f, FontStyle.Regular);
-        Size = new Size(112, 54);
+        _valueFont = FluentGraphics.TryCreateFont("Segoe UI Variable Display", 14f, FontStyle.Bold);
+        _labelFont = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.25f, FontStyle.Regular);
+        Size = new Size(134, 66);
     }
 
     protected override void Dispose(bool disposing)
@@ -671,21 +688,24 @@ public sealed class FluentMetricTile : Control
 
         e.Graphics.DrawPath(border, path);
 
+        var valueRect = new Rectangle(12, 9, Math.Max(20, Width - 22), Math.Max(26, (Height * 48) / 100));
         TextRenderer.DrawText(
             e.Graphics,
             _valueText,
             _valueFont,
-            new Rectangle(12, 8, Width - 20, 22),
+            valueRect,
             theme.TextPrimary,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
 
+        int labelTop = valueRect.Bottom + 1;
+        var labelRect = new Rectangle(12, labelTop, Math.Max(20, Width - 22), Math.Max(18, Height - labelTop - 6));
         TextRenderer.DrawText(
             e.Graphics,
             _labelText,
             _labelFont,
-            new Rectangle(12, 31, Width - 20, 18),
+            labelRect,
             theme.TextMuted,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }
 }
 
@@ -972,55 +992,391 @@ public sealed class FluentTabBar : Control
     }
 }
 
-public sealed class FluentComboBox : ComboBox
+public sealed class FluentDropdown : Control
 {
-    public FluentComboBox()
+    private int _selectedIndex = -1;
+    private bool _hovered;
+    private bool _pressed;
+    private bool _isOpen;
+    private DateTime _lastClosedUtc = DateTime.MinValue;
+    private ToolStripDropDownMenu? _activeDropDown;
+    private readonly Font _menuFont;
+    private readonly Font _menuActiveFont;
+
+    public List<object> Items { get; } = [];
+
+    public int SelectedIndex
     {
-        DropDownStyle = ComboBoxStyle.DropDownList;
-        DrawMode = DrawMode.OwnerDrawFixed;
-        FlatStyle = FlatStyle.Flat;
-        BackColor = FluentColors.ControlFill;
-        ForeColor = FluentColors.TextPrimary;
-        ItemHeight = 26;
-        Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 9.5f, FontStyle.Regular);
+        get => _selectedIndex;
+        set
+        {
+            int next = value >= 0 && value < Items.Count ? value : -1;
+            if (_selectedIndex != next)
+            {
+                _selectedIndex = next;
+                Invalidate();
+                SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+    }
+
+    public object? SelectedItem
+    {
+        get => _selectedIndex >= 0 && _selectedIndex < Items.Count ? Items[_selectedIndex] : null;
+        set
+        {
+            if (value == null)
+            {
+                SelectedIndex = -1;
+                return;
+            }
+
+            int idx = Items.IndexOf(value);
+            if (idx >= 0)
+                SelectedIndex = idx;
+        }
+    }
+
+    public event EventHandler? SelectedIndexChanged;
+
+    public FluentDropdown()
+    {
+        SetStyle(
+            ControlStyles.AllPaintingInWmPaint
+            | ControlStyles.UserPaint
+            | ControlStyles.OptimizedDoubleBuffer
+            | ControlStyles.ResizeRedraw
+            | ControlStyles.SupportsTransparentBackColor
+            | ControlStyles.Selectable,
+            true);
+        Cursor = Cursors.Hand;
+        Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 9.25f, FontStyle.Regular);
+        _menuFont = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 9.25f, FontStyle.Regular);
+        _menuActiveFont = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 9.25f, FontStyle.Bold);
+        Size = new Size(220, 32);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _activeDropDown?.Dispose();
+            _activeDropDown = null;
+            _menuFont.Dispose();
+            _menuActiveFont.Dispose();
+        }
+        base.Dispose(disposing);
     }
 
     public void RefreshTheme()
     {
-        BackColor = FluentColors.ControlFill;
-        ForeColor = FluentColors.TextPrimary;
         Invalidate();
     }
 
-    protected override void OnDrawItem(DrawItemEventArgs e)
+    protected override void OnEnabledChanged(EventArgs e)
     {
-        if (e.Index < 0 || e.Index >= Items.Count)
+        base.OnEnabledChanged(e);
+        _hovered = false;
+        _pressed = false;
+        Invalidate();
+    }
+
+    protected override void OnMouseEnter(EventArgs e)
+    {
+        base.OnMouseEnter(e);
+        if (Enabled)
+        {
+            _hovered = true;
+            Invalidate();
+        }
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        base.OnMouseLeave(e);
+        _hovered = false;
+        _pressed = false;
+        Invalidate();
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (!Enabled || e.Button != MouseButtons.Left)
+            return;
+
+        Focus();
+        _pressed = true;
+        Invalidate();
+
+        if (_isOpen)
+        {
+            _activeDropDown?.Close();
+            return;
+        }
+
+        // Clicking the control while popup just auto-closed shouldn't immediately reopen it.
+        if ((DateTime.UtcNow - _lastClosedUtc).TotalMilliseconds < 180)
+            return;
+
+        ShowDropDown();
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        _pressed = false;
+        Invalidate();
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!Enabled || Items.Count == 0)
+            return;
+
+        if (e.KeyCode == Keys.Down)
+        {
+            SelectedIndex = Math.Min(Items.Count - 1, _selectedIndex + 1);
+            e.Handled = true;
+        }
+        else if (e.KeyCode == Keys.Up)
+        {
+            SelectedIndex = Math.Max(0, _selectedIndex - 1);
+            e.Handled = true;
+        }
+        else if (e.KeyCode == Keys.Space || e.KeyCode == Keys.Enter)
+        {
+            ShowDropDown();
+            e.Handled = true;
+        }
+    }
+
+    private void ShowDropDown()
+    {
+        if (Items.Count == 0 || !Enabled)
+            return;
+
+        _activeDropDown?.Dispose();
+        AppTheme theme = FluentColors.Current;
+
+        var menu = new ToolStripDropDownMenu
+        {
+            AutoClose = true,
+            ShowImageMargin = false,
+            ShowCheckMargin = false,
+            Padding = new Padding(4),
+            BackColor = theme.CardBg,
+            ForeColor = theme.TextPrimary,
+            DropShadowEnabled = true,
+            Renderer = new FluentDropdownMenuRenderer()
+        };
+
+        int maxItemW = Width - 8;
+        using (Graphics g = CreateGraphics())
+        {
+            foreach (object item in Items)
+            {
+                string text = item?.ToString() ?? string.Empty;
+                Size measured = TextRenderer.MeasureText(g, text, _menuActiveFont);
+                maxItemW = Math.Max(maxItemW, measured.Width + 32);
+            }
+        }
+        int itemWidth = Math.Min(Math.Max(Width - 8, maxItemW), 640);
+
+        for (int i = 0; i < Items.Count; i++)
+        {
+            int capturedIndex = i;
+            bool isSelected = i == _selectedIndex;
+            string label = Items[i]?.ToString() ?? string.Empty;
+
+            var menuItem = new ToolStripMenuItem(label)
+            {
+                AutoSize = false,
+                Size = new Size(itemWidth, 30),
+                Font = isSelected ? _menuActiveFont : _menuFont,
+                ForeColor = isSelected ? theme.TextPrimary : theme.TextSecondary,
+                Checked = isSelected,
+                Tag = isSelected ? "selected" : null
+            };
+            menuItem.Click += (_, _) =>
+            {
+                SelectedIndex = capturedIndex;
+                Invalidate();
+            };
+            menu.Items.Add(menuItem);
+        }
+
+        menu.Closed += (_, _) =>
+        {
+            _isOpen = false;
+            _pressed = false;
+            _lastClosedUtc = DateTime.UtcNow;
+            Invalidate();
+        };
+
+        _activeDropDown = menu;
+        _isOpen = true;
+        Invalidate();
+        menu.Show(this, new Point(0, Height + 3));
+    }
+
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        AppTheme theme = FluentColors.Current;
+        if (Parent is FluentCard card && theme.CardBg != theme.CardBgBottom)
+        {
+            var cardRect = new Rectangle(-Left, -Top, Math.Max(1, card.Width - 1), Math.Max(1, card.Height - 1));
+            using var grad = new LinearGradientBrush(cardRect, theme.CardBg, theme.CardBgBottom, LinearGradientMode.Vertical);
+            e.Graphics.FillRectangle(grad, ClientRectangle);
+            return;
+        }
+
+        Color parentBg = Parent is FluentCard ? theme.CardBgBottom : (Parent?.BackColor ?? theme.CanvasTop);
+        using var clearBrush = new SolidBrush(parentBg);
+        e.Graphics.FillRectangle(clearBrush, ClientRectangle);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+        if (rect.Width <= 2 || rect.Height <= 2)
             return;
 
         AppTheme theme = FluentColors.Current;
-        bool selected = (e.State & DrawItemState.Selected) != 0;
         Color bg = !Enabled
-            ? (theme.IsLight ? Color.FromArgb(232, 232, 232) : Color.FromArgb(40, 40, 40))
-            : (selected ? theme.ControlHover : theme.ControlFill);
+            ? (theme.IsLight ? Color.FromArgb(236, 238, 242) : Color.FromArgb(38, 40, 44))
+            : (_pressed ? theme.ControlPressed : (_hovered || _isOpen ? theme.ControlHover : theme.ControlFill));
+        Color borderCol = !Enabled
+            ? theme.Divider
+            : (_isOpen ? theme.Accent : (_hovered ? theme.TextMuted : theme.ControlBorder));
         Color fg = !Enabled ? theme.TextMuted : theme.TextPrimary;
+        Color chevronCol = !Enabled ? theme.TextMuted : (_isOpen ? theme.Accent : theme.TextSecondary);
 
-        using var bgBrush = new SolidBrush(bg);
-        e.Graphics.FillRectangle(bgBrush, e.Bounds);
+        using GraphicsPath path = FluentGraphics.CreateRoundedRectPath(rect, 6);
+        using var fillBrush = new SolidBrush(bg);
+        e.Graphics.FillPath(fillBrush, path);
 
-        if (selected && (e.State & DrawItemState.ComboBoxEdit) == 0)
+        if (theme.Style == ThemeVisualStyle.FrutigerAero && Enabled)
         {
-            using var pill = new SolidBrush(theme.Accent);
-            e.Graphics.FillRectangle(pill, e.Bounds.X + 2, e.Bounds.Y + 5, 3, e.Bounds.Height - 10);
+            Region prev = e.Graphics.Clip;
+            e.Graphics.SetClip(path);
+            var gloss = new Rectangle(0, 0, Width, Height / 2);
+            using var glossBrush = new LinearGradientBrush(gloss, Color.FromArgb(80, 255, 255, 255), Color.FromArgb(5, 255, 255, 255), LinearGradientMode.Vertical);
+            e.Graphics.FillRectangle(glossBrush, gloss);
+            e.Graphics.Clip = prev;
         }
 
-        string text = Items[e.Index]?.ToString() ?? string.Empty;
-        var textRect = new Rectangle(e.Bounds.X + 8, e.Bounds.Y, e.Bounds.Width - 12, e.Bounds.Height);
+        using var borderPen = new Pen(borderCol, _isOpen ? 1.4f : 1f);
+        e.Graphics.DrawPath(borderPen, path);
+
+        string text = SelectedItem?.ToString() ?? string.Empty;
+        var textRect = new Rectangle(12, 0, Math.Max(10, Width - 38), Height);
         TextRenderer.DrawText(
             e.Graphics,
             text,
             Font,
             textRect,
             fg,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+
+        // Crisp custom chevron icon on the right
+        float cx = Width - 16f;
+        float cy = Height / 2f;
+        using var chevronPen = new Pen(chevronCol, 1.6f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+            LineJoin = LineJoin.Round
+        };
+        if (_isOpen)
+        {
+            e.Graphics.DrawLines(chevronPen,
+            [
+                new PointF(cx - 4f, cy + 2f),
+                new PointF(cx, cy - 2f),
+                new PointF(cx + 4f, cy + 2f)
+            ]);
+        }
+        else
+        {
+            e.Graphics.DrawLines(chevronPen,
+            [
+                new PointF(cx - 4f, cy - 2f),
+                new PointF(cx, cy + 2f),
+                new PointF(cx + 4f, cy - 2f)
+            ]);
+        }
     }
+}
+
+internal sealed class FluentDropdownMenuRenderer : ToolStripProfessionalRenderer
+{
+    public FluentDropdownMenuRenderer() : base(new FluentDropdownColorTable())
+    {
+        RoundedEdges = true;
+    }
+
+    protected override void OnRenderToolStripBackground(ToolStripRenderEventArgs e)
+    {
+        AppTheme theme = FluentColors.Current;
+        using var bg = new SolidBrush(theme.CardBg);
+        e.Graphics.FillRectangle(bg, e.AffectedBounds);
+    }
+
+    protected override void OnRenderToolStripBorder(ToolStripRenderEventArgs e)
+    {
+        AppTheme theme = FluentColors.Current;
+        var rect = new Rectangle(0, 0, e.AffectedBounds.Width - 1, e.AffectedBounds.Height - 1);
+        using var pen = new Pen(theme.ControlBorder, 1f);
+        e.Graphics.DrawRectangle(pen, rect);
+    }
+
+    protected override void OnRenderMenuItemBackground(ToolStripItemRenderEventArgs e)
+    {
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        AppTheme theme = FluentColors.Current;
+        var itemRect = new Rectangle(2, 1, Math.Max(4, e.Item.Width - 4), Math.Max(4, e.Item.Height - 2));
+        bool selectedItem = ReferenceEquals(e.Item.Tag as string, "selected");
+
+        if (e.Item.Selected || selectedItem)
+        {
+            Color fill = e.Item.Selected ? theme.ControlHover : theme.ControlFill;
+            using GraphicsPath path = FluentGraphics.CreateRoundedRectPath(itemRect, 5);
+            using var brush = new SolidBrush(fill);
+            e.Graphics.FillPath(brush, path);
+        }
+
+        if (selectedItem)
+        {
+            using var pill = new SolidBrush(theme.Accent);
+            e.Graphics.FillRectangle(pill, itemRect.X + 3, itemRect.Y + 6, 3, Math.Max(6, itemRect.Height - 12));
+        }
+    }
+
+    protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
+    {
+        AppTheme theme = FluentColors.Current;
+        bool selectedItem = ReferenceEquals(e.Item.Tag as string, "selected");
+        Color fg = selectedItem ? theme.TextPrimary : (e.Item.Selected ? theme.TextPrimary : theme.TextSecondary);
+
+        var rect = new Rectangle(12, 0, Math.Max(10, e.Item.Width - 20), e.Item.Height);
+        TextRenderer.DrawText(
+            e.Graphics,
+            e.Text,
+            e.TextFont,
+            rect,
+            fg,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding);
+    }
+}
+
+internal sealed class FluentDropdownColorTable : ProfessionalColorTable
+{
+    public override Color MenuBorder => FluentColors.ControlBorder;
+    public override Color ToolStripDropDownBackground => FluentColors.CardBg;
+    public override Color ImageMarginGradientBegin => FluentColors.CardBg;
+    public override Color ImageMarginGradientMiddle => FluentColors.CardBg;
+    public override Color ImageMarginGradientEnd => FluentColors.CardBg;
 }

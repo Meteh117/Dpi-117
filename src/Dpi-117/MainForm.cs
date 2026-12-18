@@ -30,18 +30,24 @@ public sealed class MainForm : Form
     private readonly List<Label> _cardSecondaryLabels = [];
     private readonly List<Label> _cardMutedLabels = [];
 
+    private readonly Label _lblTitle;
+    private readonly Label _lblSub;
     private readonly FluentStatusBadge _statusBadge;
     private readonly FluentTabBar _tabBar;
 
     // Tab 1: Genel (Everyday user)
     private readonly FluentCanvasPanel _panelSimple;
+    private readonly FluentCard _heroCard;
     private readonly FluentShieldIcon _shieldIcon;
     private readonly Label _lblSimpleHeroTitle;
     private readonly Label _lblSimpleHeroSub;
     private readonly FluentButton _btnToggle;
+    private readonly FluentCard _quickCard;
+    private readonly Label _lblQuickCap;
     private readonly Label _lblSimpleStatusLine;
     private readonly FluentButton _btnSimpleAutoDetect;
     private readonly FluentButton _btnSimpleTest;
+    private readonly FluentCard _helpCard;
     private readonly FluentButton _btnSimpleGuide;
     private readonly FluentButton _btnGoAdvanced;
 
@@ -51,17 +57,25 @@ public sealed class MainForm : Form
     private readonly FluentMetricTile _tileDns;
     private readonly FluentMetricTile _tileRst;
     private readonly FluentMetricTile _tileQuic;
-    private readonly FluentComboBox _cmbPreset;
-    private readonly FluentComboBox _cmbDns;
-    private readonly FluentComboBox _cmbTheme;
+    private readonly FluentCard _advSettingsCard;
+    private readonly Label _lblAdvCap;
+    private readonly Label _lblPreset;
+    private readonly FluentDropdown _cmbPreset;
+    private readonly Label _lblDns;
+    private readonly FluentDropdown _cmbDns;
+    private readonly Label _lblTheme;
+    private readonly FluentDropdown _cmbTheme;
     private readonly Panel _advDivider;
     private readonly FluentToggleSwitch _swDnsBypass;
     private readonly FluentToggleSwitch _swBlockQuic;
     private readonly FluentToggleSwitch _swMinimizeToTray;
+    private readonly List<(Label Title, Label Desc, FluentToggleSwitch Switch)> _advToggleRows = [];
     private readonly FluentButton _btnCleanDriver;
     private readonly FluentButton _btnAdvTest;
     private readonly FluentButton _btnAdvAuto;
     private readonly FluentButton _btnOpenLog;
+    private readonly FluentCard _logCard;
+    private readonly Label _lblLogCap;
     private readonly Panel _logFrame;
     private readonly TextBox _txtLog;
 
@@ -83,9 +97,10 @@ public sealed class MainForm : Form
         FluentColors.Apply(initialTheme);
 
         Text = "Dpi-117";
-        ClientSize = new Size(520, 600);
-        FormBorderStyle = FormBorderStyle.FixedSingle;
-        MaximizeBox = false;
+        ClientSize = new Size(620, 720);
+        MinimumSize = new Size(580, 680);
+        FormBorderStyle = FormBorderStyle.Sizable;
+        MaximizeBox = true;
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = FluentColors.CanvasBg;
         ForeColor = FluentColors.TextPrimary;
@@ -97,35 +112,35 @@ public sealed class MainForm : Form
         Icon = _iconStopped;
 
         // === Persistent Top Chrome ===
-        var lblTitle = new Label
+        _lblTitle = new Label
         {
             Text = "Dpi-117",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Display", 16f, FontStyle.Bold),
-            Location = new Point(20, 12),
+            Location = new Point(20, 10),
             AutoSize = true
         };
-        _primaryLabels.Add(lblTitle);
+        _primaryLabels.Add(_lblTitle);
 
-        var lblSub = new Label
+        _lblSub = new Label
         {
             Text = "Tek tıkla güvenli erişim",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.75f, FontStyle.Regular),
-            Location = new Point(21, 41),
+            Location = new Point(21, 46),
             AutoSize = true
         };
-        _mutedLabels.Add(lblSub);
+        _mutedLabels.Add(_lblSub);
 
         _statusBadge = new FluentStatusBadge
         {
-            Location = new Point(376, 18),
+            Location = new Point(476, 18),
             Size = new Size(124, 28),
             State = FluentVisualState.Stopped
         };
 
         _tabBar = new FluentTabBar
         {
-            Location = new Point(20, 66),
-            Size = new Size(480, 36),
+            Location = new Point(20, 74),
+            Size = new Size(580, 36),
             Tabs = ["Genel", "Gelişmiş"],
             SelectedIndex = 0
         };
@@ -134,20 +149,20 @@ public sealed class MainForm : Form
         // === Tab 1: Genel (Everyday User View) ===
         _panelSimple = new FluentCanvasPanel
         {
-            Location = new Point(20, 114),
-            Size = new Size(480, 468),
+            Location = new Point(20, 122),
+            Size = new Size(580, 582),
             Visible = true
         };
 
-        var heroCard = new FluentCard
+        _heroCard = new FluentCard
         {
             Location = new Point(0, 0),
-            Size = new Size(480, 244)
+            Size = new Size(580, 260)
         };
 
         _shieldIcon = new FluentShieldIcon
         {
-            Location = new Point(208, 28),
+            Location = new Point(258, 30),
             Size = new Size(64, 64),
             State = FluentVisualState.Stopped
         };
@@ -157,8 +172,8 @@ public sealed class MainForm : Form
             Text = "Koruma Kapalı",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Display", 12.5f, FontStyle.Bold),
             TextAlign = ContentAlignment.MiddleCenter,
-            Location = new Point(20, 102),
-            Size = new Size(440, 26)
+            Location = new Point(20, 106),
+            Size = new Size(540, 28)
         };
         _cardPrimaryLabels.Add(_lblSimpleHeroTitle);
 
@@ -168,8 +183,8 @@ public sealed class MainForm : Form
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 9f, FontStyle.Regular),
             TextAlign = ContentAlignment.MiddleCenter,
             AutoEllipsis = true,
-            Location = new Point(20, 130),
-            Size = new Size(440, 22)
+            Location = new Point(20, 136),
+            Size = new Size(540, 22)
         };
         _cardSecondaryLabels.Add(_lblSimpleHeroSub);
 
@@ -178,27 +193,27 @@ public sealed class MainForm : Form
             Text = "BAŞLAT",
             Kind = FluentButtonKind.Accent,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 10.5f, FontStyle.Bold),
-            Location = new Point(120, 170),
-            Size = new Size(240, 44)
+            Location = new Point(160, 178),
+            Size = new Size(260, 46)
         };
         _btnToggle.Click += OnToggleClick;
 
-        heroCard.Controls.AddRange([_shieldIcon, _lblSimpleHeroTitle, _lblSimpleHeroSub, _btnToggle]);
+        _heroCard.Controls.AddRange([_shieldIcon, _lblSimpleHeroTitle, _lblSimpleHeroSub, _btnToggle]);
 
-        var quickCard = new FluentCard
+        _quickCard = new FluentCard
         {
-            Location = new Point(0, 256),
-            Size = new Size(480, 136)
+            Location = new Point(0, 272),
+            Size = new Size(580, 140)
         };
 
-        var lblQuickCap = new Label
+        _lblQuickCap = new Label
         {
             Text = "DURUM VE KONTROL",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8f, FontStyle.Bold),
             Location = new Point(18, 14),
             AutoSize = true
         };
-        _cardMutedLabels.Add(lblQuickCap);
+        _cardMutedLabels.Add(_lblQuickCap);
 
         _lblSimpleStatusLine = new Label
         {
@@ -206,7 +221,7 @@ public sealed class MainForm : Form
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 9f, FontStyle.Regular),
             AutoEllipsis = true,
             Location = new Point(18, 38),
-            Size = new Size(444, 22)
+            Size = new Size(544, 22)
         };
         _cardSecondaryLabels.Add(_lblSimpleStatusLine);
 
@@ -214,8 +229,8 @@ public sealed class MainForm : Form
         {
             Text = "En İyi Ayarı Bul",
             Kind = FluentButtonKind.Secondary,
-            Location = new Point(18, 74),
-            Size = new Size(216, 42)
+            Location = new Point(18, 76),
+            Size = new Size(266, 42)
         };
         _btnSimpleAutoDetect.Click += OnAutoDetectClick;
 
@@ -223,17 +238,17 @@ public sealed class MainForm : Form
         {
             Text = "Bağlantıyı Kontrol Et",
             Kind = FluentButtonKind.Secondary,
-            Location = new Point(246, 74),
-            Size = new Size(216, 42)
+            Location = new Point(296, 76),
+            Size = new Size(266, 42)
         };
         _btnSimpleTest.Click += OnTestConnectionClick;
 
-        quickCard.Controls.AddRange([lblQuickCap, _lblSimpleStatusLine, _btnSimpleAutoDetect, _btnSimpleTest]);
+        _quickCard.Controls.AddRange([_lblQuickCap, _lblSimpleStatusLine, _btnSimpleAutoDetect, _btnSimpleTest]);
 
-        var helpCard = new FluentCard
+        _helpCard = new FluentCard
         {
-            Location = new Point(0, 404),
-            Size = new Size(480, 56)
+            Location = new Point(0, 424),
+            Size = new Size(580, 58)
         };
 
         _btnSimpleGuide = new FluentButton
@@ -242,7 +257,7 @@ public sealed class MainForm : Form
             Kind = FluentButtonKind.Subtle,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
             Location = new Point(18, 12),
-            Size = new Size(216, 32)
+            Size = new Size(266, 34)
         };
         _btnSimpleGuide.Click += (_, _) => OpenSupportFile("SORUN_GIDERME.md", createIfMissing: false);
 
@@ -251,119 +266,121 @@ public sealed class MainForm : Form
             Text = "Gelişmiş →",
             Kind = FluentButtonKind.Subtle,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
-            Location = new Point(246, 12),
-            Size = new Size(216, 32)
+            Location = new Point(296, 12),
+            Size = new Size(266, 34)
         };
         _btnGoAdvanced.Click += (_, _) => _tabBar.SelectedIndex = 1;
 
-        helpCard.Controls.AddRange([_btnSimpleGuide, _btnGoAdvanced]);
-        _panelSimple.Controls.AddRange([heroCard, quickCard, helpCard]);
+        _helpCard.Controls.AddRange([_btnSimpleGuide, _btnGoAdvanced]);
+        _panelSimple.Controls.AddRange([_heroCard, _quickCard, _helpCard]);
 
         // === Tab 2: Gelişmiş (Advanced / Technical View) ===
         _panelAdvanced = new FluentCanvasPanel
         {
-            Location = new Point(20, 114),
-            Size = new Size(480, 468),
+            Location = new Point(20, 122),
+            Size = new Size(580, 582),
             Visible = false
         };
 
         _tileTls = new FluentMetricTile
         {
             Location = new Point(0, 0),
-            Size = new Size(112, 54),
+            Size = new Size(137, 66),
             LabelText = "TLS",
             ValueText = "0",
             AccentColor = FluentColors.AccentBlue
         };
         _tileDns = new FluentMetricTile
         {
-            Location = new Point(122, 0),
-            Size = new Size(112, 54),
+            Location = new Point(147, 0),
+            Size = new Size(137, 66),
             LabelText = "DNS",
             ValueText = "0",
             AccentColor = FluentColors.SuccessGreen
         };
         _tileRst = new FluentMetricTile
         {
-            Location = new Point(244, 0),
-            Size = new Size(112, 54),
+            Location = new Point(294, 0),
+            Size = new Size(137, 66),
             LabelText = "RST",
             ValueText = "0",
             AccentColor = FluentColors.WarningAmber
         };
         _tileQuic = new FluentMetricTile
         {
-            Location = new Point(366, 0),
-            Size = new Size(114, 54),
+            Location = new Point(441, 0),
+            Size = new Size(139, 66),
             LabelText = "QUIC",
             ValueText = "0",
             AccentColor = FluentColors.ScanPurple
         };
 
-        var advSettingsCard = new FluentCard
+        _advSettingsCard = new FluentCard
         {
-            Location = new Point(0, 62),
-            Size = new Size(480, 264)
+            Location = new Point(0, 76),
+            Size = new Size(580, 306)
         };
 
-        var lblAdvCap = new Label
+        _lblAdvCap = new Label
         {
             Text = "PROTOKOL, DNS VE GÖRÜNÜM AYARLARI",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8f, FontStyle.Bold),
-            Location = new Point(16, 10),
+            Location = new Point(16, 12),
             AutoSize = true
         };
-        _cardMutedLabels.Add(lblAdvCap);
+        _cardMutedLabels.Add(_lblAdvCap);
 
-        var lblPreset = new Label
+        _lblPreset = new Label
         {
             Text = "İnternet / DPI Modu",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Regular),
-            Location = new Point(16, 30),
+            Location = new Point(16, 36),
             AutoSize = true
         };
-        _cardSecondaryLabels.Add(lblPreset);
+        _cardSecondaryLabels.Add(_lblPreset);
 
-        _cmbPreset = new FluentComboBox
+        _cmbPreset = new FluentDropdown
         {
-            Location = new Point(16, 48),
-            Size = new Size(448, 28)
+            Location = new Point(16, 56),
+            Size = new Size(548, 32)
         };
         _cmbPreset.Items.AddRange(DpiUiOptions.Presets);
         SelectPreset(_userSettings.Preset);
         _cmbPreset.SelectedIndexChanged += OnSettingControlChanged;
 
-        var lblDns = new Label
+        _lblDns = new Label
         {
-            Text = "Sansürsüz DNS Sağlayıcı (IPv4 + IPv6 NAT)",
+            Text = "DNS Sağlayıcı",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Regular),
-            Location = new Point(16, 82),
-            AutoSize = true
+            Location = new Point(16, 96),
+            Size = new Size(298, 18),
+            AutoEllipsis = true
         };
-        _cardSecondaryLabels.Add(lblDns);
+        _cardSecondaryLabels.Add(_lblDns);
 
-        _cmbDns = new FluentComboBox
+        _cmbDns = new FluentDropdown
         {
-            Location = new Point(16, 100),
-            Size = new Size(268, 28)
+            Location = new Point(16, 116),
+            Size = new Size(298, 32)
         };
         _cmbDns.Items.AddRange(DpiUiOptions.DnsProviders);
         SelectDns(_userSettings.DnsProvider);
         _cmbDns.SelectedIndexChanged += OnSettingControlChanged;
 
-        var lblTheme = new Label
+        _lblTheme = new Label
         {
-            Text = "Tema (themes\\*.css)",
+            Text = "Görünüm Teması",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Regular),
-            Location = new Point(294, 82),
-            AutoSize = true
+            Location = new Point(328, 96),
+            Size = new Size(236, 18),
+            AutoEllipsis = true
         };
-        _cardSecondaryLabels.Add(lblTheme);
+        _cardSecondaryLabels.Add(_lblTheme);
 
-        _cmbTheme = new FluentComboBox
+        _cmbTheme = new FluentDropdown
         {
-            Location = new Point(294, 100),
-            Size = new Size(170, 28)
+            Location = new Point(328, 116),
+            Size = new Size(236, 32)
         };
         foreach (AppTheme t in _themes)
             _cmbTheme.Items.Add(t);
@@ -372,39 +389,39 @@ public sealed class MainForm : Form
 
         _advDivider = new Panel
         {
-            Location = new Point(16, 138),
-            Size = new Size(448, 1)
+            Location = new Point(16, 160),
+            Size = new Size(548, 1)
         };
 
         _swDnsBypass = new FluentToggleSwitch
         {
-            Location = new Point(422, 148),
+            Location = new Point(522, 178),
             Checked = _userSettings.EnableDnsBypass
         };
         _swDnsBypass.CheckedChanged += OnSettingControlChanged;
 
         _swBlockQuic = new FluentToggleSwitch
         {
-            Location = new Point(422, 184),
+            Location = new Point(522, 222),
             Checked = _userSettings.BlockQuic
         };
         _swBlockQuic.CheckedChanged += OnSettingControlChanged;
 
         _swMinimizeToTray = new FluentToggleSwitch
         {
-            Location = new Point(422, 220),
+            Location = new Point(522, 266),
             Checked = _userSettings.MinimizeToTray
         };
         _swMinimizeToTray.CheckedChanged += OnSettingControlChanged;
 
-        AddToggleRowLabels(advSettingsCard, 148, "DNS Yönlendirme (NAT)", "DNS engelini IPv4+IPv6 ile aşar", _swDnsBypass);
-        AddToggleRowLabels(advSettingsCard, 184, "QUIC (UDP 443) Kapat", "Tarayıcıları kararlı TCP/TLS'e alır", _swBlockQuic);
-        AddToggleRowLabels(advSettingsCard, 220, "Sistem Tepsisine Gizle", "Kapatınca saat yanında çalışır", _swMinimizeToTray);
+        AddToggleRowLabels(_advSettingsCard, "DNS Yönlendirme (NAT)", "DNS engelini IPv4 + IPv6 ile aşar", _swDnsBypass);
+        AddToggleRowLabels(_advSettingsCard, "QUIC (UDP 443) Kapat", "Tarayıcıları kararlı TCP/TLS akışına alır", _swBlockQuic);
+        AddToggleRowLabels(_advSettingsCard, "Sistem Tepsisine Gizle", "Kapatınca saat yanında arka planda çalışır", _swMinimizeToTray);
 
-        advSettingsCard.Controls.AddRange(
+        _advSettingsCard.Controls.AddRange(
         [
-            lblAdvCap, lblPreset, _cmbPreset,
-            lblDns, _cmbDns, lblTheme, _cmbTheme, _advDivider,
+            _lblAdvCap, _lblPreset, _cmbPreset,
+            _lblDns, _cmbDns, _lblTheme, _cmbTheme, _advDivider,
             _swDnsBypass, _swBlockQuic, _swMinimizeToTray
         ]);
 
@@ -414,8 +431,8 @@ public sealed class MainForm : Form
             Text = "Sürücüyü Temizle (FACEIT)",
             Kind = FluentButtonKind.Secondary,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
-            Location = new Point(0, 334),
-            Size = new Size(210, 32)
+            Location = new Point(0, 392),
+            Size = new Size(232, 34)
         };
         _btnCleanDriver.Click += OnCleanDriverClick;
 
@@ -424,8 +441,8 @@ public sealed class MainForm : Form
             Text = "Otomatik",
             Kind = FluentButtonKind.Secondary,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
-            Location = new Point(218, 334),
-            Size = new Size(84, 32)
+            Location = new Point(240, 392),
+            Size = new Size(110, 34)
         };
         _btnAdvAuto.Click += OnAutoDetectClick;
 
@@ -434,8 +451,8 @@ public sealed class MainForm : Form
             Text = "Test Et",
             Kind = FluentButtonKind.Secondary,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
-            Location = new Point(310, 334),
-            Size = new Size(78, 32)
+            Location = new Point(358, 392),
+            Size = new Size(104, 34)
         };
         _btnAdvTest.Click += OnTestConnectionClick;
 
@@ -444,31 +461,31 @@ public sealed class MainForm : Form
             Text = "Günlüğü Aç",
             Kind = FluentButtonKind.Secondary,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.5f, FontStyle.Bold),
-            Location = new Point(396, 334),
-            Size = new Size(84, 32)
+            Location = new Point(470, 392),
+            Size = new Size(110, 34)
         };
         _btnOpenLog.Click += (_, _) => OpenSupportFile("sorun_gunlugu.log", createIfMissing: true);
 
-        var logCard = new FluentCard
+        _logCard = new FluentCard
         {
-            Location = new Point(0, 374),
-            Size = new Size(480, 92)
+            Location = new Point(0, 436),
+            Size = new Size(580, 146)
         };
 
-        var lblLogCap = new Label
+        _lblLogCap = new Label
         {
             Text = "ETKİNLİK GÜNLÜĞÜ",
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8f, FontStyle.Bold),
-            Location = new Point(16, 8),
+            Location = new Point(16, 10),
             AutoSize = true
         };
-        _cardMutedLabels.Add(lblLogCap);
+        _cardMutedLabels.Add(_lblLogCap);
 
         _logFrame = new Panel
         {
-            Location = new Point(14, 28),
-            Size = new Size(452, 54),
-            Padding = new Padding(8, 4, 8, 4)
+            Location = new Point(14, 30),
+            Size = new Size(552, 104),
+            Padding = new Padding(8, 6, 8, 6)
         };
 
         _txtLog = new TextBox
@@ -478,20 +495,21 @@ public sealed class MainForm : Form
             ReadOnly = true,
             ScrollBars = ScrollBars.Vertical,
             BorderStyle = BorderStyle.None,
-            Font = new Font("Consolas", 8.25f)
+            Font = new Font("Consolas", 8.5f)
         };
+        _txtLog.HandleCreated += (_, _) => FluentWindowHelper.ApplyScrollBarTheme(_txtLog.Handle, FluentColors.Current.IsLight);
         _logFrame.Controls.Add(_txtLog);
-        logCard.Controls.AddRange([lblLogCap, _logFrame]);
+        _logCard.Controls.AddRange([_lblLogCap, _logFrame]);
 
         _panelAdvanced.Controls.AddRange(
         [
             _tileTls, _tileDns, _tileRst, _tileQuic,
-            advSettingsCard,
+            _advSettingsCard,
             _btnCleanDriver, _btnAdvAuto, _btnAdvTest, _btnOpenLog,
-            logCard
+            _logCard
         ]);
 
-        Controls.AddRange([lblTitle, lblSub, _statusBadge, _tabBar, _panelSimple, _panelAdvanced]);
+        Controls.AddRange([_lblTitle, _lblSub, _statusBadge, _tabBar, _panelSimple, _panelAdvanced]);
 
         // System Tray
         var trayMenu = new ContextMenuStrip();
@@ -529,6 +547,7 @@ public sealed class MainForm : Form
         _statsTimer.Start();
 
         ApplyTheme(initialTheme, saveSettings: false);
+        LayoutRoot();
         _isInitializingUi = false;
 
         if (_userSettings.AutoDetectCompleted)
@@ -551,15 +570,170 @@ public sealed class MainForm : Form
     {
         base.OnHandleCreated(e);
         FluentWindowHelper.ApplyThemeChrome(Handle, FluentColors.Current);
+        if (_txtLog.IsHandleCreated)
+            FluentWindowHelper.ApplyScrollBarTheme(_txtLog.Handle, FluentColors.Current.IsLight);
     }
 
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
+        LayoutRoot();
         if (!_userSettings.AutoDetectCompleted)
         {
             _ = RunAutoDetectAsync(isFirstLaunch: true);
         }
+    }
+
+    private void LayoutRoot()
+    {
+        int w = ClientSize.Width;
+        int h = ClientSize.Height;
+        if (w <= 0 || h <= 0)
+            return;
+
+        int pad = 20;
+        int contentW = Math.Max(320, w - (pad * 2));
+
+        _lblTitle.Location = new Point(pad, 10);
+        _lblSub.Location = new Point(pad + 1, 46);
+        _statusBadge.Location = new Point(w - pad - _statusBadge.Width, 18);
+
+        _tabBar.Location = new Point(pad, 74);
+        _tabBar.Size = new Size(contentW, 36);
+
+        int panelTop = 122;
+        int panelH = Math.Max(360, h - panelTop - 16);
+
+        _panelSimple.Location = new Point(pad, panelTop);
+        _panelSimple.Size = new Size(contentW, panelH);
+
+        _panelAdvanced.Location = new Point(pad, panelTop);
+        _panelAdvanced.Size = new Size(contentW, panelH);
+
+        LayoutSimple(contentW, panelH);
+        LayoutAdvanced(contentW, panelH);
+    }
+
+    private void LayoutSimple(int pw, int ph)
+    {
+        int heroH = Math.Max(244, Math.Min(300, ph - 224));
+        _heroCard.Location = new Point(0, 0);
+        _heroCard.Size = new Size(pw, heroH);
+
+        int btnW = Math.Min(280, Math.Max(220, pw / 2));
+        int contentTop = Math.Max(20, (heroH - 196) / 2);
+        _shieldIcon.Location = new Point((pw - _shieldIcon.Width) / 2, contentTop);
+        _lblSimpleHeroTitle.Location = new Point(20, contentTop + 76);
+        _lblSimpleHeroTitle.Size = new Size(pw - 40, 28);
+        _lblSimpleHeroSub.Location = new Point(20, contentTop + 106);
+        _lblSimpleHeroSub.Size = new Size(pw - 40, 22);
+        _btnToggle.Location = new Point((pw - btnW) / 2, contentTop + 146);
+        _btnToggle.Size = new Size(btnW, 46);
+
+        int quickY = heroH + 12;
+        _quickCard.Location = new Point(0, quickY);
+        _quickCard.Size = new Size(pw, 140);
+        _lblSimpleStatusLine.Location = new Point(18, 38);
+        _lblSimpleStatusLine.Size = new Size(pw - 36, 22);
+
+        int halfBtnW = (pw - 36 - 12) / 2;
+        _btnSimpleAutoDetect.Location = new Point(18, 76);
+        _btnSimpleAutoDetect.Size = new Size(halfBtnW, 42);
+        _btnSimpleTest.Location = new Point(18 + halfBtnW + 12, 76);
+        _btnSimpleTest.Size = new Size(pw - 36 - 12 - halfBtnW, 42);
+
+        _helpCard.Location = new Point(0, quickY + 152);
+        _helpCard.Size = new Size(pw, 58);
+        _btnSimpleGuide.Location = new Point(18, 12);
+        _btnSimpleGuide.Size = new Size(halfBtnW, 34);
+        _btnGoAdvanced.Location = new Point(18 + halfBtnW + 12, 12);
+        _btnGoAdvanced.Size = new Size(pw - 36 - 12 - halfBtnW, 34);
+    }
+
+    private void LayoutAdvanced(int pw, int ph)
+    {
+        // Row 0: 4 Metric tiles
+        int tileGap = 10;
+        int tileW = (pw - (tileGap * 3)) / 4;
+        FluentMetricTile[] tiles = [_tileTls, _tileDns, _tileRst, _tileQuic];
+        for (int i = 0; i < tiles.Length; i++)
+        {
+            int x = i * (tileW + tileGap);
+            int w = (i == tiles.Length - 1) ? (pw - x) : tileW;
+            tiles[i].Location = new Point(x, 0);
+            tiles[i].Size = new Size(w, 66);
+        }
+
+        // Row 1: Settings Card
+        int cardY = 76;
+        int cardH = 306;
+        _advSettingsCard.Location = new Point(0, cardY);
+        _advSettingsCard.Size = new Size(pw, cardH);
+
+        int innerW = pw - 32;
+        _cmbPreset.Location = new Point(16, 56);
+        _cmbPreset.Size = new Size(innerW, 32);
+
+        int colGap = 14;
+        int leftW = (int)((innerW - colGap) * 0.56);
+        int rightW = innerW - colGap - leftW;
+        int rightX = 16 + leftW + colGap;
+
+        _lblDns.Location = new Point(16, 96);
+        _lblDns.Size = new Size(leftW, 18);
+        _cmbDns.Location = new Point(16, 116);
+        _cmbDns.Size = new Size(leftW, 32);
+
+        _lblTheme.Location = new Point(rightX, 96);
+        _lblTheme.Size = new Size(rightW, 18);
+        _cmbTheme.Location = new Point(rightX, 116);
+        _cmbTheme.Size = new Size(rightW, 32);
+
+        _advDivider.Location = new Point(16, 160);
+        _advDivider.Size = new Size(innerW, 1);
+
+        int rowY = 170;
+        int rowStep = 44;
+        int textMaxW = Math.Max(120, innerW - 58);
+        for (int i = 0; i < _advToggleRows.Count; i++)
+        {
+            (Label titleLbl, Label descLbl, FluentToggleSwitch sw) = _advToggleRows[i];
+            int y = rowY + (i * rowStep);
+            titleLbl.Location = new Point(16, y);
+            titleLbl.Size = new Size(textMaxW, 18);
+            descLbl.Location = new Point(16, y + 19);
+            descLbl.Size = new Size(textMaxW, 17);
+            sw.Location = new Point(pw - 16 - sw.Width, y + 8);
+        }
+
+        // Row 2: Action buttons strip
+        int actionY = cardY + cardH + 10;
+        int btnGap = 8;
+        int w1 = Math.Max(184, (int)(pw * 0.40));
+        int w2 = Math.Max(92, (int)(pw * 0.19));
+        int w3 = Math.Max(84, (int)(pw * 0.18));
+        int w4 = Math.Max(94, pw - w1 - w2 - w3 - (btnGap * 3));
+
+        _btnCleanDriver.Location = new Point(0, actionY);
+        _btnCleanDriver.Size = new Size(w1, 34);
+
+        _btnAdvAuto.Location = new Point(w1 + btnGap, actionY);
+        _btnAdvAuto.Size = new Size(w2, 34);
+
+        _btnAdvTest.Location = new Point(w1 + btnGap + w2 + btnGap, actionY);
+        _btnAdvTest.Size = new Size(w3, 34);
+
+        _btnOpenLog.Location = new Point(w1 + btnGap + w2 + btnGap + w3 + btnGap, actionY);
+        _btnOpenLog.Size = new Size(w4, 34);
+
+        // Row 3: Resizable Activity Log card filling remaining space
+        int logY = actionY + 44;
+        int logH = Math.Max(110, ph - logY);
+        _logCard.Location = new Point(0, logY);
+        _logCard.Size = new Size(pw, logH);
+        _lblLogCap.Location = new Point(16, 10);
+        _logFrame.Location = new Point(14, 30);
+        _logFrame.Size = new Size(pw - 28, Math.Max(66, logH - 42));
     }
 
     private void SwitchSection(int index)
@@ -568,14 +742,13 @@ public sealed class MainForm : Form
         _panelAdvanced.Visible = index == 1;
     }
 
-    private void AddToggleRowLabels(FluentCard card, int y, string title, string subtitle, FluentToggleSwitch sw)
+    private void AddToggleRowLabels(FluentCard card, string title, string subtitle, FluentToggleSwitch sw)
     {
         var lblMain = new Label
         {
             Text = title,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8.75f, FontStyle.Bold),
-            Location = new Point(16, y + 2),
-            AutoSize = true,
+            AutoEllipsis = true,
             Cursor = Cursors.Hand
         };
         lblMain.Click += (_, _) => { if (sw.Enabled) sw.Checked = !sw.Checked; };
@@ -583,10 +756,8 @@ public sealed class MainForm : Form
 
         var lblDesc = new Label
         {
-            Text = $"• {subtitle}",
+            Text = subtitle,
             Font = FluentGraphics.TryCreateFont("Segoe UI Variable Text", 8f, FontStyle.Regular),
-            Location = new Point(176, y + 3),
-            Size = new Size(240, 18),
             AutoEllipsis = true,
             Cursor = Cursors.Hand
         };
@@ -595,6 +766,7 @@ public sealed class MainForm : Form
 
         card.Controls.Add(lblMain);
         card.Controls.Add(lblDesc);
+        _advToggleRows.Add((lblMain, lblDesc, sw));
     }
 
     private void OnThemeComboChanged(object? sender, EventArgs e)
@@ -631,6 +803,8 @@ public sealed class MainForm : Form
         _logFrame.BackColor = theme.LogBg;
         _txtLog.BackColor = theme.LogBg;
         _txtLog.ForeColor = theme.TextSecondary;
+        if (_txtLog.IsHandleCreated)
+            FluentWindowHelper.ApplyScrollBarTheme(_txtLog.Handle, theme.IsLight);
 
         _tileTls.AccentColor = theme.Accent;
         _tileDns.AccentColor = theme.Success;
@@ -1194,7 +1368,11 @@ public sealed class MainForm : Form
         if (WindowState == FormWindowState.Minimized && _swMinimizeToTray.Checked)
         {
             Hide();
+            return;
         }
+
+        if (WindowState != FormWindowState.Minimized)
+            LayoutRoot();
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
